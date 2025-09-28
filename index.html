@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIYAM DRISHTI - Unified Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hospital.css">
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+
+<!-- Navbar -->
+<header class="bg-white border-b">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div>
+      <a href="#" class="text-lg font-bold">NIYAM DRISHTI</a>
+      <div class="text-xs text-slate-500">Smart Traffic & Hospital Control</div>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="#" class="px-3 py-1 rounded hover:bg-slate-100" onclick="showPage('home')">Home</a>
+      <a href="#" class="px-3 py-1 rounded hover:bg-slate-100" onclick="showPage('rto')">RTO Office</a>
+      <a href="#" class="px-3 py-1 rounded hover:bg-slate-100" onclick="showPage('hospital')">Hospital</a>
+    </div>
+  </div>
+</header>
+
+<main class="p-6 max-w-7xl mx-auto">
+
+  <!-- ----------------- Home Dashboard ----------------- -->
+  <div id="home" class="grid grid-cols-12 gap-6">
+    <!-- Camera + Signal Section -->
+    <section class="col-span-8 grid grid-cols-2 gap-4" id="cameraSection"></section>
+
+    <!-- Right Column: Chalan + Alerts -->
+    <aside class="col-span-4 space-y-4">
+      <div class="bg-white rounded shadow p-4">
+        <h3 class="font-semibold mb-2">Intersection Overview</h3>
+        <div class="grid grid-cols-2 gap-2 text-sm" id="intersectionOverview"></div>
+      </div>
+
+      <div class="bg-white rounded shadow p-4">
+        <h3 class="font-semibold mb-2">Chalan Capture</h3>
+        <div class="space-y-2 text-sm">
+          <label class="block">Select Approach</label>
+          <select id="chalanApproach" class="w-full p-2 border rounded"></select>
+
+          <label class="block">Vehicle Number</label>
+          <input id="vehicleNumber" placeholder="eg. MP09AB1234" class="w-full p-2 border rounded" />
+
+          <label class="block">Violation Type</label>
+          <select id="violationType" class="w-full p-2 border rounded"></select>
+
+          <div class="flex gap-2 mt-2">
+            <button id="captureImageBtn" class="px-3 py-2 rounded bg-indigo-600 text-white text-sm">Capture Image</button>
+            <button id="captureVideoBtn" class="px-3 py-2 rounded bg-amber-500 text-white text-sm">Capture 10s Video</button>
+            <button id="submitChalanBtn" class="px-3 py-2 rounded bg-emerald-600 text-white text-sm">Submit Chalan</button>
+          </div>
+
+          <div id="capturedImageContainer" class="mt-2 hidden">
+            <div class="text-xs text-slate-500">Captured Snapshot:</div>
+            <img id="capturedImage" class="w-full mt-1 rounded border" />
+          </div>
+
+          <div id="capturedVideoContainer" class="mt-2 hidden">
+            <div class="text-xs text-slate-500">Captured Video (10s):</div>
+            <video id="capturedVideo" controls class="w-full mt-1 rounded border"></video>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded shadow p-4">
+        <h3 class="font-semibold mb-2">Quick Actions</h3>
+        <div class="flex flex-col gap-2">
+          <button onclick="dispatchPatrol()" class="px-3 py-2 rounded bg-yellow-500 text-white">Dispatch Patrol</button>
+          <button onclick="requestAmbulance()" class="px-3 py-2 rounded bg-red-600 text-white">Request Ambulance</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded shadow p-4">
+        <h3 class="font-semibold mb-2">Alerts & Logs</h3>
+        <div class="max-h-48 overflow-auto text-sm" id="alertsLog">
+          <div class="text-sm text-slate-500">No alerts yet.</div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-span-12 mt-2">
+      <div class="bg-white rounded shadow p-4 flex items-center justify-between text-sm">
+        <div>Telemetry: ANPR events: 0 | Average Wait: 32s | Throughput: 280 veh/hr</div>
+        <div class="text-slate-500">Prototype — replace telemetry with real analytics backend</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ----------------- RTO Office ----------------- -->
+  <div id="rto" class="hidden space-y-4">
+    <div class="bg-white rounded shadow p-4 flex items-center justify-between">
+      <div>
+        <h2 class="font-semibold">RTO Office — Chalan Records</h2>
+        <div class="text-sm text-slate-500">All captured violations and evidence</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="clearAllRecords()" class="px-3 py-1 rounded border">Clear All</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded shadow p-4" id="rtoRecords"></div>
+  </div>
+
+  <!-- ----------------- Hospital Dashboard ----------------- -->
+  <div id="hospital" class="hidden">
+    <h1 class="text-2xl font-bold mb-4">🏥 Hospital Dashboard</h1>
+
+    <!-- Accident Report Form -->
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+      <h2 class="text-xl font-semibold mb-3">🚨 Report Accident</h2>
+      <form id="reportForm" class="space-y-3">
+        <div>
+          <label class="block font-medium">Upload Image (optional)</label>
+          <input type="file" accept="image/*" id="imageInput" class="border p-2 rounded w-full">
+          <img id="previewImg" class="mt-2 w-48 h-32 object-cover rounded border hidden">
+        </div>
+        <div>
+          <label class="block font-medium">Location</label>
+          <input type="text" id="locationInput" placeholder="eg. NH-52 near Mile 12" class="border p-2 rounded w-full">
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded">Submit Alert</button>
+          <button type="button" id="clearBtn" class="px-4 py-2 rounded border">Clear</button>
+        </div>
+        <div class="text-xs text-slate-500 mt-2">
+          On submit: system will notify nearby hospitals and automatically select the nearest one. You'll see which hospital accepts, ambulance assignment, and live status.
+        </div>
+      </form>
+    </div>
+
+    <div id="latestReport" class="mb-6"></div>
+
+    <!-- Patient Admission Form -->
+    <div id="patientFormContainer" class="bg-white rounded-lg shadow-md p-4 mb-6 hidden">
+      <h2 class="text-xl font-semibold mb-3">🧑‍⚕️ Patient Admission</h2>
+      <form id="patientForm" class="space-y-3">
+        <div>
+          <label class="block font-medium">Patient Name</label>
+          <input type="text" id="patientName" placeholder="Enter patient name" class="border p-2 rounded w-full">
+        </div>
+        <div>
+          <label class="block font-medium">Condition</label>
+          <input type="text" id="patientCondition" placeholder="e.g., Fracture, Head Injury" class="border p-2 rounded w-full">
+        </div>
+        <div>
+          <label class="block font-medium">Status</label>
+          <select id="patientStatus" class="border p-2 rounded w-full">
+            <option value="Paying">Paying</option>
+            <option value="Admitted">Admitted</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Save Patient Info</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+      <h2 class="text-xl font-semibold mb-3">All Reports</h2>
+      <div id="allReports" class="space-y-3 text-sm text-slate-600">No reports yet.</div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-4">
+      <h2 class="text-xl font-semibold mb-3">Nearby Hospitals</h2>
+      <ul id="hospitalList" class="list-disc list-inside"></ul>
+    </div>
+  </div>
+
+</main>
+
+<script src="script.js"></script>
+<script src="hospital.js"></script>
+<script>
+// Page toggle function
+function showPage(pageId) {
+  ['home', 'rto', 'hospital'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(pageId).classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
